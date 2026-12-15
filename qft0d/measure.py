@@ -62,7 +62,7 @@ class Measure:
 
     def W(self, source_term, at=None):
         """W = -ln ∫ dφ exp(-S - source_term) as a series in the sources around the values [at].  The source
-        term, e.g. J φ + K φ² + χ0 K²/2, is an element of a [source_ring]."""
+        term, e.g. J_1 φ + J_(2) φ² + ½ χ0 J_(2)², is an element of a [source_ring]."""
         R, at = source_term.ring, at or {}
         source_term = source_term.subs({s: R[s] + x for s, x in at.items()})
         background = Series(R, {k: v for k, v in source_term.c.items() if R.degree(k) == 0})

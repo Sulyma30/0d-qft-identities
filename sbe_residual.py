@@ -1,7 +1,7 @@
 """Residual (interaction-irreducible) vertex of the SBE construction, Sec. III C, in the two-flavour Hubbard model
 with composite fields that satisfy the cancellation conditions after Eq. (86):
-  particle-hole (four components):  U^a_il (χ0^-1)_ab U^b_jk = - U^a_jl (χ0^-1)_ab U^b_ik = u_ijkl ,
-  pairing:                          Ū^pp_ij (χ0^pp)^-1 U^pp_kl = u_ijkl .
+  particle-hole (four components):  U^α_il (χ0^-1)_αβ U^β_jk = - U^α_jl (χ0^-1)_αβ U^β_ik = u_ijkl ,
+  pairing:                          U^ppb_ij (χ0^pp)^-1 U^pp_kl = u_ijkl .
 Checks:
   1. the cancellation conditions;
   2. leading orders: Γ_ijkl = -2 u_ijkl + 0 u² + ...  (bare vertex Γ1PI = +u);
@@ -22,7 +22,7 @@ Upp = Uppb = np.array([[0.0, 1.0], [-1.0, 0.0]])
 
 
 def hubbard(u0):
-    """The model with u_0101 = u0, its composites, and the matrix χ0."""
+    """The model with u_0101 = u0, its composite fields φ^•, • = ph0 ... ph3, pp, ppb, and the matrix χ0^••."""
     model = FermionModel(H, antisymmetrised(2, {(0, 1, 0, 1): u0}))
     composites = {f"ph{a}": bilinear(model.FD, U, model.F) for a, U in enumerate(Uph)}
     composites["pp"] = bilinear(model.F, Upp, model.F) / 2
@@ -58,8 +58,8 @@ for u0 in (0.01, 0.3, 1.0, 3.0):
     W = model.W(2, composites, chi0)
     Gamma = effective_action(W)
     f, fd = model.f, model.fd
-    # the sources that fix (φ̄, ψ):  J_a = δΓ/δφ̄^a (ζ = -1)  and  K = -δΓ/δψ
-    sources = {**{"J_" + a: Gamma.diff(a) for a in f + fd}, **{"K_" + c: -Gamma.diff(c) for c in composites}}
+    # the sources that fix (φ̄, ψ):  J_a = δΓ/δφ̄^a (ζ = -1)  and  J_• = -δΓ/δψ^•
+    sources = {**{"J_" + a: Gamma.diff(a) for a in f + fd}, **{"J_" + c: -Gamma.diff(c) for c in composites}}
     u = model.u
     for i, j, k, l in [(0, 1, 0, 1), (0, 1, 1, 0), (1, 0, 0, 1)]:
         legs = fd[i], fd[j], f[k]

@@ -63,7 +63,7 @@ The package `qft0d` computes the effective actions; it contains no formula of th
 | `series.py` | `Ring`, `Series`: truncated power series in named bosonic variables and Grassmann generators, with left derivatives, substitution, `exp`, `log` and the Berezin integral |
 | `measure.py` | `Measure`, `GrassmannMeasure`: W = −ln ∫ exp(−S − source term) as a series in the sources, by numerical integration of all moments (real fields) or exact Berezin integration |
 | `legendre.py` | `legendre`, `change_variables`, `solve`: Legendre transform, change of composite variables and stationary lines, all by the same inversion of power series, for any mix of bosonic and Grassmann variables |
-| `action.py` | `generating_functional`, `effective_action`: W[J, K] and Γ[φ̄, ψ] for given composite operators and Hubbard–Stratonovich term |
+| `action.py` | `generating_functional`, `effective_action`: W[J_a, J_•] and Γ[φ̄, φ̄^•] for given composite fields φ^•[φ] and Hubbard–Stratonovich term ½ J_• χ₀^•• J_• |
 
 ```python
 import mpmath as mp
@@ -71,13 +71,18 @@ from qft0d import Ring, Measure, generating_functional, effective_action
 
 phi = Ring("phi")["phi"]
 theory = Measure(phi**2 / 2 + mp.mpf("0.7") * phi**3 / 6 + mp.mpf("1.2") * phi**4 / 24)
-W = generating_functional(theory, order=5, composites={"psi": phi**2}, at={"J_phi": mp.mpf("0.15")})
-Gamma = effective_action(W)          # Γ[φ̄, ψ] with ψ = <φ²>, expanded around Gamma.ring.point
-Gamma.d("psi", phi=2)                # δ³Γ/δφ̄²δψ
+W = generating_functional(theory, order=5, composites={"(2)": phi**2}, at={"J_phi": mp.mpf("0.15")})
+Gamma = effective_action(W)          # Γ[φ̄, φ̄^(2)] with φ̄^(2) = <φ²>, expanded around Gamma.ring.point
+Gamma.d("phi", "phi", "(2)")         # δ³Γ/δφ̄²δφ̄^(2)
 ```
 
+Composite fields φ^•, their sources J_•, averages φ̄^• and the variables ψ^• of the effective action are labelled by the
+bullet index as in the manuscript: • = ((2), …, (n)) for the nPI effective action, where ψ^• = G^•, and • = ph, pp, ppb
+(for pp with a bar) for the SBE decomposition, where ψ^• = φ̄^•. In the code the source J_• is named `"J_(2)"`, `"J_ph"`, …,
+the average φ̄^• by its index alone, and G², G³ are named `"G2"`, `"G3"`.
+
 `common.py` is shared by the check scripts: the comparison of both sides of an equation, tensors of derivatives, and the
-ingredients χ, I and ψ(φ̄) of the composite tree expansion.
+ingredients χ^••, I_{ab…•} and ψ^•(φ̄) of the composite tree expansion.
 
 ## Provenance
 

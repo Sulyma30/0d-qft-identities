@@ -43,7 +43,7 @@ def vertex_correlators(theory, J, G, order=6):
     R = theory.lam * phi**2 / 2
     Q = theory.g * phi**2 / 2 + theory.lam * phi**3 / 6 - Sigma * phi
     W = theory.W(J, order, {"R": R, "Q": Q})
-    return lambda m, k, l: W.d(J_phi=m, K_R=k, K_Q=l)
+    return lambda m, k, l: W.d(J_phi=m, J_R=k, J_Q=l)
 
 
 # ============================================================================================================
@@ -98,13 +98,13 @@ print("\n=== C. Omega[S2,S3] and asymptotic classes, Eqs. (98)-(113) ===")
 # Ω as a function of S• = (-S_2/2, S_3/6): the shifts s2, s3 of S• are the sources of -φ² and φ³
 Omega = legendre(odd.W(J_zero, 6, {"s2": -phi**2, "s3": phi**3}), {"J_phi": "phi"})
 Gam, G = derivatives(odd.W(J_zero, 6), 6)
-check("dOmega/dS_2 = G^2", Omega.d("K_s2"), G[2])
-check("dOmega/dS_3 = G^3", Omega.d("K_s3"), G[3])
+check("dOmega/dS_2 = G^2", Omega.d("J_s2"), G[2])
+check("dOmega/dS_3 = G^3", Omega.d("J_s3"), G[3])
 
 # along S• = x S•' + y S•'' (derivatives of S•[φ̄] at φ̄ = 0), ∂/∂x and ∂/∂y contract one leg of δ^mΩ/δS•^m
 XY = Ring("x y", order=6)
 x, y, S3, S4 = XY["x"], XY["y"], odd.g, odd.lam
-Omega_xy = Omega.subs({"phi": 0, "K_s2": -(x * S3 + y * S4) / 2, "K_s3": x * S4 / 6}, XY)
+Omega_xy = Omega.subs({"phi": 0, "J_s2": -(x * S3 + y * S4) / 2, "J_s3": x * S4 / 6}, XY)
 
 
 def K(m, n):
@@ -133,25 +133,26 @@ check("core class K^4_5 = tree of G^m_n (n=5)", K(4, 5), Gmkl(0, 0, 5) - 10 * Gm
 
 
 def two_pi(theory, J):
-    """ψ• = G², from the source of φ²:  <φ²> = φ̄² - G²."""
-    Gamma = effective_action(theory.W(J, 5, {"X2": phi**2}))
-    f, X2 = (Gamma.ring.absolute(v) for v in ("phi", "X2"))
-    return Composite(change_variables(Gamma, {"X2": ("G2", f**2 - X2)}), ["phi"], ["G2"])
+    """2PI: • = (2) with φ^(2) = φ², and ψ^(2) = G² = φ̄² - φ̄^(2)."""
+    Gamma = effective_action(theory.W(J, 5, {"(2)": phi**2}))
+    phib, phib2 = (Gamma.ring.absolute(v) for v in ("phi", "(2)"))
+    return Composite(change_variables(Gamma, {"(2)": ("G2", phib**2 - phib2)}), ["phi"], ["G2"])
 
 
 def three_pi(theory, J):
-    """ψ• = (G², G³), from the sources of φ² and φ³:  <φ³> = G³ - 3 φ̄ G² + φ̄³."""
-    Gamma = effective_action(theory.W(J, 5, {"X2": phi**2, "X3": phi**3}))
-    f, X2, X3 = (Gamma.ring.absolute(v) for v in ("phi", "X2", "X3"))
-    G2 = f**2 - X2
-    Gamma = change_variables(Gamma, {"X2": ("G2", G2), "X3": ("G3", X3 + 3 * f * G2 - f**3)})
+    """3PI: • = ((2), (3)) with φ^(n) = φ^n, and ψ^(2) = G², ψ^(3) = G³ = φ̄^(3) + 3 φ̄ G² - φ̄³."""
+    Gamma = effective_action(theory.W(J, 5, {"(2)": phi**2, "(3)": phi**3}))
+    phib, phib2, phib3 = (Gamma.ring.absolute(v) for v in ("phi", "(2)", "(3)"))
+    G2 = phib**2 - phib2
+    G3 = phib3 + 3 * phib * G2 - phib**3
+    Gamma = change_variables(Gamma, {"(2)": ("G2", G2), "(3)": ("G3", G3)})
     return Composite(Gamma, ["phi"], ["G2", "G3"])
 
 
 def hubbard_stratonovich(theory, J, U, chi0):
-    """ψ• conjugate to the source K of U φ², with the term ½ χ0 K²."""
-    W = theory.W(J, 5, {"psi": mp.mpf(U) * phi**2}, chi0=[[mp.mpf(chi0)]])
-    return Composite(effective_action(W), ["phi"], ["psi"])
+    """ψ^• = φ̄^• for the single composite field φ^• = U φ², with the term ½ J_• χ0 J_•."""
+    W = theory.W(J, 5, {"HS": mp.mpf(U) * phi**2}, chi0=[[mp.mpf(chi0)]])
+    return Composite(effective_action(W), ["phi"], ["HS"])
 
 
 def tree_checks(theory, J, C, tag):

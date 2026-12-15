@@ -39,12 +39,12 @@ def tensor(F, *axes):
 
 
 class Composite:
-    """Composite effective action Γ[φ̄, ψ] with the ingredients of its tree expansion (Sec. III B):
+    """Composite effective action Γ[φ̄, ψ^•] with the ingredients of its tree expansion (Sec. III B):
 
-    chi    composite propagator χ = -(δ²Γ/δψδψ)⁻¹
-    I      generating series of the vertices I_{ab...}^{..}: Γ with ψ shifted by its linear response,
-           ψ -> ψ + φ̄_a (δψ/δφ̄_a), so that each ∂/∂φ̄_a acts as δ/δφ̄_a + (δψ/δφ̄_a) δ/δψ
-    line   the stationary solution ψ(φ̄) of δΓ/δψ = 0
+    chi    composite propagator χ^•• = -(δ²Γ/δψ^•δψ^•)⁻¹
+    I      generating series of the vertices I_{ab...•}: Γ with ψ^• shifted by its linear response,
+           ψ^• -> ψ^• + φ̄^a δψ^•/δφ̄^a, so that each ∂/∂φ̄^a acts as δ/δφ̄^a + (δψ^•/δφ̄^a) δ/δψ^•
+    line   the stationary solution ψ^•(φ̄) of δΓ/δψ^• = 0
     """
 
     def __init__(self, Gamma, fields, composites):

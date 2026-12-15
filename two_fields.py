@@ -39,10 +39,10 @@ class Theory:
         return generating_functional(self.measure, order, composites, at=self.J)
 
     def composite(self, order):
-        """Γ[φ̄, ψ] for ψ• = G^ab, from the sources of φ^a φ^b:  <φ^a φ^b> = φ̄^a φ̄^b - G^ab."""
-        Gamma = effective_action(self.W(order, {f"X{a}{b}": phi[a] * phi[b] for a, b in PAIRS}))
-        x = Gamma.ring.absolute
-        Gamma = change_variables(Gamma, {f"X{a}{b}": (f"G{a}{b}", x(PHI[a]) * x(PHI[b]) - x(f"X{a}{b}"))
+        """2PI: • = (ab) with φ^(ab) = φ^a φ^b, and ψ^(ab) = G^ab = φ̄^a φ̄^b - φ̄^(ab)."""
+        Gamma = effective_action(self.W(order, {f"({a}{b})": phi[a] * phi[b] for a, b in PAIRS}))
+        phib = Gamma.ring.absolute
+        Gamma = change_variables(Gamma, {f"({a}{b})": (f"G{a}{b}", phib(PHI[a]) * phib(PHI[b]) - phib(f"({a}{b})"))
                                          for a, b in PAIRS})
         return Composite(Gamma, PHI, [f"G{a}{b}" for a, b in PAIRS])
 
@@ -91,8 +91,8 @@ def estimators(theory, tag):
 
     def L(idx, *external):
         """External propagators and amputated legs [idx], distributed over R (two legs) and Q (one leg)."""
-        return sum(Wc.d(*[J[e] for e in external], *[f"K_R{min(p)}{max(p)}" for p in pairs],
-                        *[f"K_Q{a}" for a in singles]) for pairs, singles in matchings(idx))
+        return sum(Wc.d(*[J[e] for e in external], *[f"J_R{min(p)}{max(p)}" for p in pairs],
+                        *[f"J_Q{a}" for a in singles]) for pairs, singles in matchings(idx))
 
     at_phib = {a: F[a] + x for a, x in Gamma.ring.point.items()}
     S, S4_phib = theory.measure.S.subs(at_phib), S_quartic.subs(at_phib)

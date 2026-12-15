@@ -2,8 +2,11 @@
 (63) and its ζ-signed general form (77), and the Schwinger-Dyson equations (67), (68), for two flavours and for three
 flavours with a generic interaction.
 
-The composite fields are those of Eqs. (60), (61):  φ^ph = U^ph_ij f†_i f_j,  φ^pp = ½ U^pp_ij f_i f_j,
-φ^p̄p̄ = ½ U^p̄p̄_ij f†_i f†_j,  with the Hubbard-Stratonovich term  ½ χ0^ph J_ph² + χ0^pp J_pp J_p̄p̄ ."""
+The composite fields φ^α, α = ph, pp, ppb (for pp with a bar), are those of Eq. (60),
+  φ^ph = U^ph_ij f†_i f_j ,   φ^pp = ½ U^pp_ij f_i f_j ,   φ^ppb = ½ U^ppb_ij f†_i f†_j ,
+with U^ph Hermitian and U^pp, U^ppb antisymmetric, and the Hubbard-Stratonovich term (61) is
+  ½ J_ph χ0^ph J_ph + J_pp χ0^pp J_ppb .
+The composite variable of the effective action is ψ^α = φ̄^α, and the Yukawa vertices are I^α_ij."""
 from itertools import product
 import numpy as np
 from qft0d import Ring, GrassmannMeasure, generating_functional, effective_action
@@ -27,7 +30,7 @@ class FermionModel:
         self.measure = GrassmannMeasure(bilinear(self.FD, h, self.F) + self.S_int)
 
     def W(self, order=0, composites=None, chi0=None):
-        """Generating functional, truncated at [order] in the (bosonic) composite sources only."""
+        """Generating functional, truncated at [order] in the (bosonic) composite sources J_α only."""
         return generating_functional(self.measure, order, composites, chi0)
 
 
@@ -62,11 +65,12 @@ def sbe_checks(check, tag, order, h, u, Uph, Upp, Uppb, chi0ph, chi0pp):
         check(f"[{tag}] (11) sum_b G^ab Gamma_bc = -zeta delta  [a={a},c={c}]", GGamma[a, c], -ZETA * (a == c))
 
     Gam4, residual = tensor(Gamma, fd, fd, f, f), tensor(C.Gamma, fd, fd, f, f)
-    chi, I = C.chi, tensor(C.I, fields, fields, C.composites)                # Yukawa vertices I_ab(c)
-    Iph, Ipp, Ippb = I[nf:, :nf, 0], I[nf:, nf:, 1], I[:nf, :nf, 2]
+    chi, I = C.chi, tensor(C.I, fields, fields, C.composites)                # χ^αβ and I^α_ab, stored as I[a, b, α]
+    ph, pp, ppb = 0, 1, 2
+    Iph, Ipp, Ippb = I[nf:, :nf, ph], I[nf:, nf:, pp], I[:nf, :nf, ppb]       # I^ph_ij, I^pp_ij, I^ppb_ij
     for n, k, l, m in product(range(nf), repeat=4):
-        channels = [Ipp[n, k] * chi[1, 2] * Ippb[l, m], Iph[k, l] * chi[0, 0] * Iph[n, m],
-                    -Iph[n, l] * chi[0, 0] * Iph[k, m]]
+        channels = [Ipp[n, k] * chi[pp, ppb] * Ippb[l, m], Iph[k, l] * chi[ph, ph] * Iph[n, m],
+                    -Iph[n, l] * chi[ph, ph] * Iph[k, m]]
         if (n, k, l, m) == (0, 1, 0, 1):
             print("     residual vertex and channel terms of (63):", residual[n, k, l, m], *channels)
         check(f"[{tag}] (63) SBE decomposition Gamma1PI_nklm, nklm={n}{k}{l}{m}", Gam4[n, k, l, m],
@@ -78,7 +82,7 @@ def sbe_checks(check, tag, order, h, u, Uph, Upp, Uppb, chi0ph, chi0pp):
     g = G[:nf, nf:]                                                          # propagator G^{f_i f†_j}
     I0 = -np.array(Uph) / chi0ph
     Pi = np.trace(I0 @ g @ Iph @ g)
-    check(f"[{tag}] (67) chi^ph = chi0 + chi0 Pi chi^ph", chi[0, 0], chi0ph + chi0ph * Pi * chi[0, 0])
+    check(f"[{tag}] (67) chi^ph = chi0 + chi0 Pi chi^ph", chi[ph, ph], chi0ph + chi0ph * Pi * chi[ph, ph])
     for k, l in product(range(nf), repeat=2):
         T = np.array([[Gam4[n, k, l, m] - I[nf + k, l] @ chi @ I[nf + n, m] for m in range(nf)] for n in range(nf)])
         check(f"[{tag}] (68) Yukawa vertex I^ph_kl, kl={k}{l}", Iph[k, l], I0[k, l] + np.trace(T @ g @ I0 @ g))

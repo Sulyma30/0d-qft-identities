@@ -52,7 +52,7 @@ def legendre(W, conjugate):
 
 def change_variables(F, new):
     """F as a function of new variables, {old name: (new name, definition)}, where the definition is a series in
-    the *absolute* old variables, e.g. {"X": ("G2", phi**2 - X)} with phi, X from F.ring.absolute."""
+    the *absolute* old variables, e.g. {"(2)": ("G2", phi**2 - phi2)} with phi, phi2 the variables "phi", "(2)" from F.ring.absolute."""
     ring, old = _exchange(new)
     return F.subs(old, ring)
 
