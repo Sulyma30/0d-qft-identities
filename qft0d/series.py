@@ -1,5 +1,10 @@
 """Truncated power series in named bosonic variables and Grassmann generators.
 
+They are the elements of the supercommutative ring
+    R[x1, ..., xn] ⊗ Λ(θ1, ..., θm) / (terms of degree > order),
+i.e. polynomials in commuting x and anticommuting θ with real coefficients.  The terms above the order form an ideal, so
+that dropping them is consistent with addition and multiplication.
+
 A monomial  x1^e1 x2^e2 ... θa θb ...  has degree  Σ e_i + #θ,  counting only the *counted* variables of the
 ring; terms above the order of the ring are dropped.  Fields that are still to be integrated out are uncounted,
 so that a ring of sources and fields holds exact polynomials in the fields.  Grassmann generators are uncounted

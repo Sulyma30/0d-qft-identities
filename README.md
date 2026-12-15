@@ -61,7 +61,7 @@ The package `qft0d` computes the effective actions; it contains no formula of th
 | Module | Content |
 |---|---|
 | `series.py` | `Ring`, `Series`: truncated power series in named bosonic variables and Grassmann generators, with left derivatives, substitution, `exp`, `log` and the Berezin integral |
-| `measure.py` | `Measure`, `GrassmannMeasure`: W = −ln ∫ exp(−S − source term) as a series in the sources, by numerical integration of all moments (real fields) or exact Berezin integration |
+| `measure.py` | `Measure`, `GrassmannIntegral`: W = −ln ∫ exp(−S − source term) as a series in the sources, by numerical integration of all moments (real fields) or exact Berezin integration |
 | `legendre.py` | `legendre`, `change_variables`, `solve`: Legendre transform, change of composite variables and stationary lines, all by the same inversion of power series, for any mix of bosonic and Grassmann variables |
 | `action.py` | `generating_functional`, `effective_action`: W[J_a, J_•] and Γ[φ̄, φ̄^•] for given composite fields φ^•[φ] and Hubbard–Stratonovich term ½ J_• χ₀^•• J_• |
 

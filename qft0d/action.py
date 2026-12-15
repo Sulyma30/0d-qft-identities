@@ -13,14 +13,14 @@ def generating_functional(measure, order, composites=None, chi0=None, at=None):
     [at] = {"J_...": background value of the source}."""
     composites = composites or {}
     R = measure.source_ring(["J_" + a for a in measure.fields], ["J_" + c for c in composites], order)
-    J = [R["J_" + c] for c in composites]
-    term = sum(R["J_" + a] * R[a] for a in measure.fields) + sum(j * p.to(R) for j, p in zip(J, composites.values()))
+    J = [R["J_" + c] for c in composites] #composite source
+    term = sum(R["J_" + a] * R[a] for a in measure.fields) + sum(j * p.to(R) for j, p in zip(J, composites.values())) #J_a φ^a + J_• φ^•[φ]
     if chi0 is not None:
-        term = term + sum(J[c] * J[d] * (x / 2) for c, row in enumerate(chi0) for d, x in enumerate(row))
+        term = term + sum(J[c] * J[d] * (x / 2) for c, row in enumerate(chi0) for d, x in enumerate(row)) #½ J_• χ0^•• J_•
     return measure.W(term, at)
 
 
 def effective_action(W):
-    """Γ[φ̄, φ̄^•], the Legendre transform of a [generating_functional] in all its sources J_a and J_•.  The averages
+    """Γ[φ̄, φ̄^•], the Legendre transform of a [generating_functional] in all its sources J_a and J_•. The averages
     are named after their index:  "J_phi" -> "phi",  "J_(2)" -> "(2)"."""
     return legendre(W, {s: s[len("J_"):] for s in W.ring.bosons + W.ring.fermions})

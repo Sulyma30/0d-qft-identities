@@ -9,7 +9,7 @@ with U^ph Hermitian and U^pp, U^ppb antisymmetric, and the Hubbard-Stratonovich 
 The composite variable of the effective action is ψ^α = φ̄^α, and the Yukawa vertices are I^α_ij."""
 from itertools import product
 import numpy as np
-from qft0d import Ring, GrassmannMeasure, generating_functional, effective_action
+from qft0d import Ring, GrassmannIntegral, generating_functional, effective_action
 from common import Checker, Composite, tensor
 
 ZETA = -1
@@ -27,7 +27,7 @@ class FermionModel:
         self.F, self.FD = [R[a] for a in self.f], [R[a] for a in self.fd]
         self.S_int = sum(self.FD[i] * self.FD[j] * self.F[k] * self.F[l] * (x / 4)
                          for (i, j, k, l), x in np.ndenumerate(u))
-        self.measure = GrassmannMeasure(bilinear(self.FD, h, self.F) + self.S_int)
+        self.measure = GrassmannIntegral(bilinear(self.FD, h, self.F) + self.S_int)
 
     def W(self, order=0, composites=None, chi0=None):
         """Generating functional, truncated at [order] in the (bosonic) composite sources J_α only."""

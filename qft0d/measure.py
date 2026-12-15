@@ -86,8 +86,10 @@ class Measure:
         return J
 
 
-class GrassmannMeasure:
-    """The same for Grassmann fields.  W is normalised to W = 0 at vanishing sources (Z need not be positive)."""
+class GrassmannIntegral:
+    """The same for Grassmann fields.  The Berezin integral is not a measure but a linear functional, the coefficient of
+    the product of all fields (∫ dθ θ = 1).  W is normalised to W = 0 at vanishing sources, so that the normalisation of
+    the integral drops out (Z need not be positive)."""
 
     def __init__(self, action):
         self.S, self.fields = action, action.ring.fermions
