@@ -1,64 +1,73 @@
-"""Residual (interaction-irreducible) vertex of the SBE construction, Sec. III C, in the two-flavour Hubbard model:
- 1. the cancellation conditions after Eq. (86) are satisfied by the chosen composites;
- 2. leading orders: Gamma_ijkl = -2 u_ijkl + 0 * u^2 + ...  (bare vertex Gamma1PI = +u);
- 3. Eq. (87) to all orders:
-    Gamma_ijkl = -2 u_ijkl - 1/2 u_{i'j'k'l} d/dfbar+_i d/dfbar+_j d/dfbar_k G^{i'j'k'}_psi ,
-    with G^{abc}_psi the connected three-point function of the theory with sources fixed by (phibar, psi)."""
-import fermions as fm
-import sbe_hubbard as hb
+"""Residual (interaction-irreducible) vertex of the SBE construction, Sec. III C, in the two-flavour Hubbard model
+with composite fields that satisfy the cancellation conditions after Eq. (86):
+  particle-hole (four components):  U^a_il (χ0^-1)_ab U^b_jk = - U^a_jl (χ0^-1)_ab U^b_ik = u_ijkl ,
+  pairing:                          Ū^pp_ij (χ0^pp)^-1 U^pp_kl = u_ijkl .
+Checks:
+  1. the cancellation conditions;
+  2. leading orders: Γ_ijkl = -2 u_ijkl + 0 u² + ...  (bare vertex Γ1PI = +u);
+  3. Eq. (87) to all orders,  Γ_ijkl = -2 u_ijkl - ½ u_i'j'k'l δ/δf̄†_i δ/δf̄†_j δ/δf̄_k G_ψ^{i'j'k'} ,
+     with G_ψ^{abc} the connected three-point function of the theory with sources fixed by (φ̄, ψ)."""
 from itertools import product
 import numpy as np
+from qft0d import effective_action
+from common import Checker
+from fermions import FermionModel, antisymmetrised, bilinear
 
-F, FD, SRC = hb.F, hb.FD, hb.SRC
-D = 2
-res = []
+check = Checker(tol=1e-10)
+H = [[0.9, 0.3], [0.3, -1.1]]                                                # spin-mixing quadratic part
+# particle-hole composites: charge and the spin components, with the eigenvalues of u_(il)(jk) in units of u
+Uph = np.array([[[1, 0], [0, 1]], [[1, 0], [0, -1]], [[0, 1], [1, 0]], [[0, 1], [-1, 0]]]) / np.sqrt(2)
+EIGENVALUES = np.array([-1, 1, 1, -1])
+Upp = Uppb = np.array([[0.0, 1.0], [-1.0, 0.0]])
 
 
-def rep(label, lhs, rhs, tol=1e-10):
-    err = abs(lhs - rhs) / max(abs(lhs), abs(rhs), 1e-300)
-    ok = err < tol
-    res.append(ok)
-    print(f"{'OK ' if ok else 'FAIL'} {label:58s} {lhs:+.12e} {rhs:+.12e} rel.err={err:.1e}")
+def hubbard(u0):
+    """The model with u_0101 = u0, its composites, and the matrix χ0."""
+    model = FermionModel(H, antisymmetrised(2, {(0, 1, 0, 1): u0}))
+    composites = {f"ph{a}": bilinear(model.FD, U, model.F) for a, U in enumerate(Uph)}
+    composites["pp"] = bilinear(model.F, Upp, model.F) / 2
+    composites["ppb"] = bilinear(model.FD, Uppb, model.FD) / 2
+    chi0 = np.diag([*1 / EIGENVALUES, 0, 0])
+    chi0[4, 5] = chi0[5, 4] = 1
+    return model, composites, chi0 / u0
 
 
-print("=== 1. Cancellation conditions after Eq. (86) (u = 1) ===")
-for name, r in zip(("ph:  U chi0^-1 U = u", "ph: -U chi0^-1 U (crossed) = u", "pp:  Ubar chi0^-1 U = u"),
-                   hb.condition_residuals(1.0)):
-    ok = r < 1e-12
-    res.append(ok)
-    print(f"{'OK ' if ok else 'FAIL'} {name:58s} max deviation = {r:.1e}")
+print("=== 1. Cancellation conditions after Eq. (86) (u = 1), maximal deviation ===")
+model, _, chi0 = hubbard(1.0)
+chi0inv = np.linalg.inv(chi0)
+deviation = lambda x: abs(x - model.u).max()
+ph = np.einsum("ail,ab,bjk->ijkl", Uph, chi0inv[:4, :4], Uph)
+check("ph:  U chi0^-1 U = u", deviation(ph), 0, tol=1e-12)
+check("ph: -U chi0^-1 U (crossed) = u", deviation(-ph.transpose(1, 0, 2, 3)), 0, tol=1e-12)
+check("pp:  Ubar chi0^-1 U = u", deviation(np.einsum("ij,kl->ijkl", Uppb, Upp) * chi0inv[5, 4]), 0, tol=1e-12)
 
 print("\n=== 2. Leading orders of the residual vertex (component 0101) ===")
-rows = []
-for eps in [0.002, 0.004, 0.006, 0.008]:
-    W, nb, u = hb.generating(eps, D)
-    G, _, _ = hb.legendre_with_sources(W, nb, D)
-    W1, nb1, _ = fm.Model(h=hb.h, u=u, Uph=np.eye(2), Upp=hb.Upp, Uppb=hb.Uppb, chi0ph=1,
-                          chi0pp=1).generating(False, D)
-    G1 = fm.legendre_ferm(W1, nb1, D, False)
-    idx = [FD(0), FD(1), F(0), F(1)]
-    rows.append((eps, fm.dvals(G, idx), fm.dvals(G1, idx)))
-A = np.array([[e, e**2, e**3, e**4] for e, _, _ in rows])
-cr = np.linalg.solve(A, np.array([r[1] for r in rows]))
-c1 = np.linalg.solve(A, np.array([r[2] for r in rows]))
-rep("residual vertex, coefficient of u", cr[0], -2.0, tol=1e-6)
-ok = abs(cr[1]) < 1e-4
-res.append(ok)
-print(f"{'OK ' if ok else 'FAIL'} {'residual vertex, coefficient of u^2 (must vanish)':58s} {cr[1]:+.3e}")
-rep("full 1PI vertex, coefficient of u", c1[0], 1.0, tol=1e-6)
+couplings = np.array([0.002, 0.004, 0.006, 0.008])
+vertices = []
+for u0 in couplings:
+    model, composites, chi0 = hubbard(u0)
+    vertices.append([effective_action(W).d("fd0", "fd1", "f0", "f1") for W in (model.W(2, composites, chi0), model.W())])
+residual, full = np.linalg.solve(couplings[:, None] ** [1, 2, 3, 4], np.array(vertices)).T    # Taylor coefficients
+check("residual vertex, coefficient of u", residual[0], -2, tol=1e-6)
+check("residual vertex, coefficient of u^2 (must vanish)", residual[1], 0, tol=1e-4)
+check("full 1PI vertex, coefficient of u", full[0], 1, tol=1e-6)
 
 print("\n=== 3. Eq. (87) to all orders ===")
-for eps in (0.01, 0.3, 1.0, 3.0):
-    W, nb, u = hb.generating(eps, D)
-    G, J, K = hb.legendre_with_sources(W, nb, D)
-    fs = {SRC(b): J[b] for b in range(4)}
+for u0 in (0.01, 0.3, 1.0, 3.0):
+    model, composites, chi0 = hubbard(u0)
+    W = model.W(2, composites, chi0)
+    Gamma = effective_action(W)
+    f, fd = model.f, model.fd
+    # the sources that fix (φ̄, ψ):  J_a = δΓ/δφ̄^a (ζ = -1)  and  K = -δΓ/δψ
+    sources = {**{"J_" + a: Gamma.diff(a) for a in f + fd}, **{"K_" + c: -Gamma.diff(c) for c in composites}}
+    u = model.u
     for i, j, k, l in [(0, 1, 0, 1), (0, 1, 1, 0), (1, 0, 0, 1)]:
-        lhs = fm.dvals(G, [FD(i), FD(j), F(k), F(l)])
-        corr = 0.0
-        for ip, jp, kp in product(range(2), repeat=3):
-            if u[ip, jp, kp, l] == 0:
-                continue
-            W3 = W.dL(SRC(F(kp))).dL(SRC(FD(jp))).dL(SRC(FD(ip)))    # G^{abc}, (a,b,c) = (f+_i', f+_j', f_k')
-            corr += u[ip, jp, kp, l] * fm.dvals(W3.substitute(K, fs, nb), [FD(i), FD(j), F(k)])
-        rep(f"(87) u = {eps:4.2f}, ijkl = {i}{j}{k}{l}", lhs, -2 * u[i, j, k, l] - corr / 2)
-print(f"\n{len(res)} checks, {sum(1 for ok in res if not ok)} failed")
+        legs = fd[i], fd[j], f[k]
+        correction = 0
+        for a, b, c in product((0, 1), repeat=3):
+            if u[a, b, c, l]:
+                G3 = W.diff("J_" + fd[a], "J_" + fd[b], "J_" + f[c]).subs(sources, Gamma.ring)
+                correction += u[a, b, c, l] * G3.d(*legs)
+        check(f"(87) u = {u0:4.2f}, ijkl = {i}{j}{k}{l}", Gamma.d(*legs, f[l]), -2 * u[i, j, k, l] - correction / 2,
+              floor=1e-300)
+check.finish()
