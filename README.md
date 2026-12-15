@@ -33,7 +33,7 @@ sums and the symmetric derivative δG^ab/δG^cd = ½(δ^a_c δ^b_d + δ^a_d δ^b
 | Script | Equations | Checks |
 |---|---|---|
 | `single_field.py` | (2a), (21); estimators (114), (115), (118), (119) and the rule of Sec. IV B for n = 5 and the full n = 6 tree (theory with cubic term); Ω derivatives, (98) for n = 3–6, classes (104), (106), (109), (112), (113), core class n = 5; composite tree expansions (1), (70), (72), (76), (77), (81), (82) for ψ• = G², ψ• = (G², G³) and two Hubbard–Stratonovich choices; even theory (32), (33), (37), (38), note [76]; Appendix B: (B4)–(B6), (B7) (even theory), (B8) (0D form), I^2PI_2(2) = I^3PI_2(2)\|even, (B9), (B11), (B12), (B13), (28) | 119 |
-| `two_fields.py` | tensor forms of (114), (115), (119) with the P₃ and P₆ index sums; (72), (77), (81) for ψ• = G^ab, including the P₁₀ and P₁₅ terms; (32), (33), parquet (37) with ordered index sums; (B4), (B5); (B9) in tensor form | 111 |
+| `two_fields.py` | tensor forms of (114), (115), (119) with the P₃ and P₆ index sums; (70), (72), (77), (81) for ψ• = G^ab, including the P₁₀ and P₁₅ terms; (32), (33), parquet (37) with ordered index sums; (B4), (B5); (B9) in tensor form | 117 |
 | `fermions.py` | fermionic relation (11) with ζ = −1; SBE decomposition (63) for all index combinations; its ζ-signed general form (77); Schwinger–Dyson equations (67) and (68). For two flavours (at two truncation orders) and for three flavours with a generic interaction (36 nonzero vertex components; all channel terms of (63) individually nonzero) | 53 + 53 + 208 |
 | `sbe_residual.py` | cancellation conditions after Eq. (86); leading orders of the residual vertex (−2u, no u² term); Eq. (87) to all orders for u = 0.01 … 3 (G^{i′j′k′}_ψ from the theory with sources fixed by (φ̄, ψ)) | 18 |
 | `appendixC.py` | bilinear plus trilinear composites: the identity, Eq. (1), and the structure (C4)–(C5), i.e. that apart from S₀[φ̄] the composite action depends on φ̄ only through terms linear in ψ•; in particular the residual four-fermion vertex at fixed ψ• vanishes. The optional argument is the total degree of the truncation (default 5, which includes all vertices with up to five legs) | 9 |
@@ -82,7 +82,9 @@ bullet index as in the manuscript: • = ((2), …, (n)) for the nPI effective a
 the average φ̄^• by its index alone, and G², G³ are named `"G2"`, `"G3"`.
 
 `common.py` is shared by the check scripts: the comparison of both sides of an equation, tensors of derivatives, and the
-ingredients χ^••, I_{ab…•} and ψ^•(φ̄) of the composite tree expansion.
+ingredients χ^••, I_{ab…•} and ψ^•(φ̄) of the composite tree expansion. The response δψ^•/δφ̄ that enters I_{ab…•}
+is calculated from W alone (δ/δφ̄ = G⁻¹ δ/δJ), so that the tree expansion is tested independently of Eq. (70), and (70) itself
+is checked against this response.
 
 ## Provenance
 

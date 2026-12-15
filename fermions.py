@@ -56,7 +56,8 @@ def sbe_checks(check, tag, order, h, u, Uph, Upp, Uppb, chi0ph, chi0pp):
     composites = {"ph": bilinear(model.FD, Uph, model.F), "pp": bilinear(model.F, Upp, model.F) / 2,
                   "ppb": bilinear(model.FD, Uppb, model.FD) / 2}
     chi0 = [[chi0ph, 0, 0], [0, 0, chi0pp], [0, chi0pp, 0]]
-    C = Composite(effective_action(model.W(order, composites, chi0)), fields, list(composites))
+    W_composite = model.W(order, composites, chi0)
+    C = Composite(effective_action(W_composite), W_composite, fields, {c: ["J_" + c] for c in composites})
 
     J = ["J_" + a for a in fields]
     G = tensor(W, J, J)

@@ -134,25 +134,28 @@ check("core class K^4_5 = tree of G^m_n (n=5)", K(4, 5), Gmkl(0, 0, 5) - 10 * Gm
 
 def two_pi(theory, J):
     """2PI: • = (2) with φ^(2) = φ², and ψ^(2) = G² = φ̄² - φ̄^(2)."""
-    Gamma = effective_action(theory.W(J, 5, {"(2)": phi**2}))
+    W = theory.W(J, 5, {"(2)": phi**2})
+    Gamma = effective_action(W)
     phib, phib2 = (Gamma.ring.absolute(v) for v in ("phi", "(2)"))
-    return Composite(change_variables(Gamma, {"(2)": ("G2", phib**2 - phib2)}), ["phi"], ["G2"])
+    Gamma = change_variables(Gamma, {"(2)": ("G2", phib**2 - phib2)})
+    return Composite(Gamma, W, ["phi"], {"G2": ["J_phi"] * 2})
 
 
 def three_pi(theory, J):
     """3PI: • = ((2), (3)) with φ^(n) = φ^n, and ψ^(2) = G², ψ^(3) = G³ = φ̄^(3) + 3 φ̄ G² - φ̄³."""
-    Gamma = effective_action(theory.W(J, 5, {"(2)": phi**2, "(3)": phi**3}))
+    W = theory.W(J, 5, {"(2)": phi**2, "(3)": phi**3})
+    Gamma = effective_action(W)
     phib, phib2, phib3 = (Gamma.ring.absolute(v) for v in ("phi", "(2)", "(3)"))
     G2 = phib**2 - phib2
     G3 = phib3 + 3 * phib * G2 - phib**3
     Gamma = change_variables(Gamma, {"(2)": ("G2", G2), "(3)": ("G3", G3)})
-    return Composite(Gamma, ["phi"], ["G2", "G3"])
+    return Composite(Gamma, W, ["phi"], {"G2": ["J_phi"] * 2, "G3": ["J_phi"] * 3})
 
 
 def hubbard_stratonovich(theory, J, U, chi0):
     """ψ^• = φ̄^• for the single composite field φ^• = U φ², with the term ½ J_• χ0 J_•."""
     W = theory.W(J, 5, {"HS": mp.mpf(U) * phi**2}, chi0=[[mp.mpf(chi0)]])
-    return Composite(effective_action(W), ["phi"], ["HS"])
+    return Composite(effective_action(W), W, ["phi"], {"HS": ["J_HS"]})
 
 
 def tree_checks(theory, J, C, tag):
@@ -176,7 +179,7 @@ def tree_checks(theory, J, C, tag):
     dpsi3 = (I3 + 3 * I2 @ chi @ I1) @ chi
     for i, c in enumerate(C.composites):
         psi = C.line[c]
-        check(f"[{tag}] (70) dpsi/dphib = Gamma_(phi .) chi  [comp {i + 1}]", psi.d(phi=1), dpsi1[i])
+        check(f"[{tag}] (70) dpsi/dphib = Gamma_(phi .) chi  [comp {i + 1}]", C.response[0, i], dpsi1[i])
         check(f"[{tag}] (76) d2psi/dphib2 = I_2. chi  [comp {i + 1}]", psi.d(phi=2), dpsi2[i])
         check(f"[{tag}] (82) d3psi/dphib3 = (I3. + P3 I2.chiI1..)chi  [comp {i + 1}]", psi.d(phi=3), dpsi3[i])
 

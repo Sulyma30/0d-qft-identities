@@ -40,11 +40,12 @@ class Theory:
 
     def composite(self, order):
         """2PI: • = (ab) with φ^(ab) = φ^a φ^b, and ψ^(ab) = G^ab = φ̄^a φ̄^b - φ̄^(ab)."""
-        Gamma = effective_action(self.W(order, {f"({a}{b})": phi[a] * phi[b] for a, b in PAIRS}))
+        W = self.W(order, {f"({a}{b})": phi[a] * phi[b] for a, b in PAIRS})
+        Gamma = effective_action(W)
         phib = Gamma.ring.absolute
         Gamma = change_variables(Gamma, {f"({a}{b})": (f"G{a}{b}", phib(PHI[a]) * phib(PHI[b]) - phib(f"({a}{b})"))
                                          for a, b in PAIRS})
-        return Composite(Gamma, PHI, [f"G{a}{b}" for a, b in PAIRS])
+        return Composite(Gamma, W, PHI, {f"G{a}{b}": ("J_" + PHI[a], "J_" + PHI[b]) for a, b in PAIRS})
 
 
 def pairings(idx):
@@ -111,12 +112,15 @@ def estimators(theory, tag):
 
 # ============================================================================================================
 def tree_expansion(theory, C, tag):
-    """Composite tree expansion (72), (77), (81) with the P_3, P_10 and P_15 index sums."""
+    """Composite tree expansion (70), (72), (77), (81) with the P_3, P_10 and P_15 index sums."""
     Gamma = effective_action(theory.W(5))
     Gam = lambda idx: Gamma.d(*[PHI[a] for a in idx])
     I = lambda idx: C.I.d(*[PHI[a] for a in idx])
     chi, psi = C.chi, C.composites
     I1, I2, I3 = tensor(C.I, PHI, psi, psi), tensor(C.I, PHI, PHI, psi), tensor(C.I, PHI, PHI, PHI, psi)
+    dpsi = tensor(C.Gamma, PHI, psi) @ chi
+    for c, (i, (a, b)) in product((0, 1), enumerate(PAIRS)):
+        check(f"[{tag}] (70) dG^{a}{b}/dphib_{c} = Gamma_(phi .) chi", C.response[c, i], dpsi[c, i])
     for idx in [(0, 1), (1, 1), (0, 0, 1), (0, 1, 1)]:
         check(f"[{tag}] (72) Gamma_{name(idx)} = I", Gam(idx), I(idx))
     for idx in [(0, 0, 0, 1), (0, 0, 1, 1), (0, 1, 1, 1)]:
@@ -179,7 +183,7 @@ print("=== Symmetric estimators (114), (115), (119) with the P_3 and P_6 index s
 estimators(odd, "odd")
 estimators(even, "even")
 
-print("\n=== Composite tree expansion (72), (77), (81) for psi = G^ab ===")
+print("\n=== Composite tree expansion (70), (72), (77), (81) for psi = G^ab ===")
 C_odd, C_even = odd.composite(order=5), even.composite(order=4)
 tree_expansion(odd, C_odd, "odd")
 

@@ -41,18 +41,23 @@ def tensor(F, *axes):
 class Composite:
     """Composite effective action Γ[φ̄, ψ^•] with the ingredients of its tree expansion (Sec. III B):
 
-    chi    composite propagator χ^•• = -(δ²Γ/δψ^•δψ^•)⁻¹
-    I      generating series of the vertices I_{ab...•}: Γ with ψ^• shifted by its linear response,
-           ψ^• -> ψ^• + φ̄^a δψ^•/δφ̄^a, so that each ∂/∂φ̄^a acts as δ/δφ̄^a + (δψ^•/δφ̄^a) δ/δψ^•
-    line   the stationary solution ψ^•(φ̄) of δΓ/δψ^• = 0
-    """
+    chi        composite propagator χ^•• = -(δ²Γ/δψ^•δψ^•)⁻¹
+    response   δψ^•/δφ̄^a, calculated from W alone by the chain rule δ/δφ̄^a = (G⁻¹)_ab δ/δJ_b.  Eq. (70), which expresses
+               it by Γ and χ, is not used here but checked against it.
+    I          generating series of the vertices I_{ab...•}: Γ with ψ^• shifted by its linear response,
+               ψ^• -> ψ^• + φ̄^a δψ^•/δφ̄^a, so that each ∂/∂φ̄^a acts as δ/δφ̄^a + (δψ^•/δφ̄^a) δ/δψ^•
+    line       the stationary solution ψ^•(φ̄) of δΓ/δψ^• = 0
 
-    def __init__(self, Gamma, fields, composites):
-        self.Gamma, self.composites, R = Gamma, composites, Gamma.ring
-        self.chi = -inverse(tensor(Gamma, composites, composites))
-        response = tensor(Gamma, fields, composites) @ self.chi                       # Eq. (70)
-        self.I = Gamma.subs({c: R[c] + sum(R[a] * x for a, x in zip(fields, response[:, i]))
-                             for i, c in enumerate(composites)})
+    [psi] = {name of ψ^•: sources J whose derivatives of W give it}, e.g. {"G2": ("J_phi", "J_phi")} for G² = δ²W/δJδJ,
+    or {"ph": ("J_ph",)} for ψ^ph = φ̄^ph = δW/δJ_ph."""
+
+    def __init__(self, Gamma, W, fields, psi):
+        self.Gamma, self.composites, R, J = Gamma, list(psi), Gamma.ring, ["J_" + a for a in fields]
+        self.chi = -inverse(tensor(Gamma, self.composites, self.composites))
+        dpsi_dJ = np.array([[W.d(j, *sources) for sources in psi.values()] for j in J])
+        self.response = inverse(tensor(W, J, J)) @ dpsi_dJ
+        self.I = Gamma.subs({c: R[c] + sum(R[a] * x for a, x in zip(fields, self.response[:, i]))
+                             for i, c in enumerate(self.composites)})
 
     @cached_property
     def line(self):
