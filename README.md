@@ -1,6 +1,7 @@
 # Exact zero-dimensional checks of "Composite Fields and Tree Expansions: A Unified Framework for Renormalized Vertex Decompositions"  
 
-O. Sulyma and B. Schneider. Equation numbers refer to the manuscript version [arXiv:2608.06449].
+Code by Oleksandr Sulyma, accompanying the article by O. Sulyma and B. Schneider. Equation numbers refer to version 1 of the
+manuscript, [arXiv:2608.06449v1](https://arxiv.org/abs/2608.06449v1).
 
 This package verifies the main equations of the manuscript against exact numerics in zero-dimensional field
 theories, where every correlation function is a finite-dimensional integral (bosons) or a finite Berezin
@@ -10,7 +11,7 @@ Every check in the package passes.
 
 ## Requirements and usage
 
-Python 3.9 or later with `mpmath` and `numpy`. Run `bash run_all.sh` (below one minute in total; the outputs are
+Python 3.9 or later with `mpmath` and `numpy` (`pip install -r requirements.txt`). Run `bash run_all.sh` (below one minute in total; the outputs are
 written to `logs/`) or any script individually, e.g. `python3 single_field.py`. Each script prints one line per check
 (`OK`/`FAIL`, both sides and the deviation) and a final summary, and exits with status 1 if a check fails.
 
@@ -86,6 +87,11 @@ ingredients χ^••, I_{ab…•} and ψ^•(φ̄) of the composite tree expan
 is calculated from W alone (δ/δφ̄ = G⁻¹ δ/δJ), so that the tree expansion is tested independently of Eq. (70), and (70) itself
 is checked against this response.
 
+## Citation and license
+
+Please cite the archived version of the code (metadata in `CITATION.cff`) together with the article. The code is released
+under the MIT license (see `LICENSE`).
+
 ## Provenance
 
-The code was written with the assistance of Claude (Anthropic, Opus 5.5), November 2026. The authors reviewed, ran and validated the code and take full responsibility for it.
+The code was written with the assistance of Claude (Anthropic, Opus 5.5), November–December 2026. The author reviewed, ran and validated the code and takes full responsibility for it.

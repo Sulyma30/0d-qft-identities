@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: If you use this code, please cite it together with the article listed under "references".
+type: software
+title: 'Exact zero-dimensional checks of "Composite Fields and Tree Expansions: A Unified Framework for Renormalized Vertex Decompositions"'
+version: 1.0.0
+license: MIT
+repository-code: https://github.com/Sulyma30/0d-qft-identities
+authors:
+  - family-names: Sulyma
+    given-names: Oleksandr
+    affiliation: Institute for Theoretical Physics, University of Cologne
+abstract: >-
+  Python code that verifies the main equations of the article "Composite Fields and Tree Expansions: A Unified
+  Framework for Renormalized Vertex Decompositions" against exact numerics in zero-dimensional field theories, where
+  every correlation function is a finite-dimensional integral (real fields) or a finite Berezin integral (Grassmann
+  fields). Composite effective actions are constructed by multivariate Legendre transforms of truncated power series
+  in the sources.
+keywords:
+  - quantum field theory
+  - effective action
+  - nPI effective action
+  - vertex functions
+  - parquet equations
+  - single-boson exchange
+  - tree expansion
+references:
+  - type: article
+    title: "Composite Fields and Tree Expansions: A Unified Framework for Renormalized Vertex Decompositions"
+    authors:
+      - family-names: Sulyma
+        given-names: Oleksandr
+      - family-names: Schneider
+        given-names: Benedikt
+    year: 2026
+    url: https://arxiv.org/abs/2608.06449
+    identifiers:
+      - type: other
+        value: arXiv:2608.06449
