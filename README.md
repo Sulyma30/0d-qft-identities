@@ -1,5 +1,7 @@
 # Exact zero-dimensional checks of "Composite Fields and Tree Expansions: A Unified Framework for Renormalized Vertex Decompositions"  
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25253073.svg)](https://doi.org/10.5281/zenodo.25253073)
+
 Code by Oleksandr Sulyma, accompanying the article by O. Sulyma and B. Schneider. Equation numbers refer to version 1 of the
 manuscript, [arXiv:2608.06449v1](https://arxiv.org/abs/2608.06449v1).
 
@@ -89,7 +91,8 @@ is checked against this response.
 
 ## Citation and license
 
-Please cite the archived version of the code (metadata in `CITATION.cff`) together with the article. The code is released
+Please cite the archived version of the code together with the article (metadata in `CITATION.cff`). Version 1.0.0 has the
+DOI [10.5281/zenodo.25253074](https://doi.org/10.5281/zenodo.25253074); the badge above always leads to the latest version. The code is released
 under the MIT license (see `LICENSE`).
 
 ## Provenance
